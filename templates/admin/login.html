@@ -1,0 +1,26 @@
+{% extends "admin/login.html" %}
+
+{% block content %}
+    {{ block.super }}
+
+    <!-- Script para limpiar los inputs y evitar sugerencias del navegador -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const form = document.getElementById("login-form");
+            const usernameInput = document.getElementById("id_username");
+            const passwordInput = document.getElementById("id_password");
+
+            if (form) {
+                form.setAttribute("autocomplete", "off");
+            }
+            if (usernameInput) {
+                usernameInput.setAttribute("autocomplete", "off");
+                usernameInput.setAttribute("name", "no-autofill-username"); // Truco extra anti-autocompletado
+                setTimeout(() => usernameInput.setAttribute("name", "username"), 200); // Restaura el nombre para Django
+            }
+            if (passwordInput) {
+                passwordInput.setAttribute("autocomplete", "new-password");
+            }
+        });
+    </script>
+{% endblock %}

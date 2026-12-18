@@ -22,11 +22,13 @@ class Producto(models.Model):
 
 class Pedido(models.Model):
     ESTATUS_CHOICES = [
-        ('PENDIENTE', 'Pendiente por Validar'),
-        ('APROBADO', 'Pago Aprobado'),
-        ('ENVIADO', 'Enviado'),
-        ('CANCELADO', 'Cancelado'),
+        ('Pendiente', 'Pendiente'),
+        ('Procesando', 'Procesando'),
+        ('Enviado', 'Enviado'),
+        ('Entregado', 'Entregado'),
+        ('Cancelado', 'Cancelado'),
     ]
+    estatus = models.CharField(max_length=20, choices=ESTATUS_CHOICES, default='Pendiente')
 
     PAGO_CHOICES = [
         ('PAGO_MOVIL', 'Pago Movil'),
@@ -39,7 +41,7 @@ class Pedido(models.Model):
     usuario = models.ForeignKey(User, on_delete=models.CASCADE)
     fecha = models.DateTimeField(auto_now_add=True)
     total = models.DecimalField(max_digits=10, decimal_places=2)
-    estatus = models.CharField(max_length=20, choices=ESTATUS_CHOICES, default='PENDIENTE')
+    estatus = models.CharField(max_length=20, choices=ESTATUS_CHOICES, default='Pendiente')
 
     # Campos de Envio
     nombre_receptor = models.CharField(max_length=150, default="No especificado")
@@ -48,7 +50,7 @@ class Pedido(models.Model):
 
     # Campos de Facturación
     metodo_pago = models.CharField(max_length=20, choices=PAGO_CHOICES, default='PAGO_MOVIL')
-    comprobante = models.ImageField(upload_to='comprobantes/', null=True, blank=True)
+    comprobante_pago = models.ImageField(upload_to='comprobantes/', null=True, blank=True)
 
     def __str__(self):
         return f"Orden #{self.id} - {self.usuario.username} ({self.get_estatus_display()})"
@@ -59,6 +61,31 @@ class DetallePedido(models.Model):
     producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
     cantidad = models.IntegerField(default=1)
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
+    comprobante = models.ImageField(upload_to='comprobantes_detalle/', null=True, blank=True)
 
     def __str__(self):
         return f"{self.cantidad} x {self.producto.nombre} (Orden #{self.pedido.id})"
+    
+class TicketSoporte(models.Model):
+    ESTATUS_CHOICES = [
+        ('Abierto', 'Abierto'),
+        ('En Revisión', 'En Revisión'),
+        ('Resuelto', 'Resuelto'),
+    ]
+
+    MODULO_CHOICES = [
+        ('Pasarela de Pagos', 'Pasarela de Pagos'),
+        ('Inventario / Stock', 'Inventario / Stock'),
+        ('Gestión de Órdenes', 'Gestión de Órdenes'),
+        ('Catálogo Web', 'Catálogo Web'),
+    ]
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE)
+    titulo = models.CharField(max_length=200)
+    modulo = models.CharField(max_length=50, choices=MODULO_CHOICES)
+    descripcion = models.TextField()
+    estatus = models.CharField(max_length=20, choices=ESTATUS_CHOICES, default='Abierto')
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.id} - {self.titulo} ({self.estatus})"

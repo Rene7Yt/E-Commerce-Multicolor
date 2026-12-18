@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab-Multicolor - Checkout y Pago</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="bg-light">
+
+    <div class="container py-5">
+        <div class="row">
+            <!-- Resumen del Pedido -->
+            <div class="col-md-5 order-md-2 mb-4">
+                <h4 class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-primary">Tu Carrito</span>
+                    <span class="badge bg-primary rounded-pill">{{ carrito_items|length }}</span>
+                </h4>
+                <ul class="list-group mb-3 shadow-sm">
+                    {% for item in carrito_items %}
+                    <li class="list-group-item d-flex justify-content-between lh-sm">
+                        <div>
+                            <h6 class="my-0">{{ item.producto.nombre }}</h6>
+                            <small class="text-muted">Cant: {{ item.cantidad }}</small>
+                        </div>
+                        <span class="text-muted">${{ item.subtotal }}</span>
+                    </li>
+                    {% endfor %}
+                    <li class="list-group-item d-flex justify-content-between bg-white">
+                        <span>Total (USD)</span>
+                        <strong>${{ total_general }}</strong>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Formulario de Envío y Pasarela de Pago -->
+            <div class="col-md-7 order-md-1">
+                <h4 class="mb-3">Datos de Envío y Pago</h4>
+                <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Nombre del Receptor</label>
+                            <input type="text" name="nombre_receptor" class="form-control" required value="{{ user.get_full_name }}">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Dirección de Retiro / Envío</label>
+                            <textarea name="direccion_envio" class="form-control" rows="2" required placeholder="Indica dirección o si retira en tienda..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Teléfono de Contacto</label>
+                            <input type="text" name="telefono" class="form-control" required placeholder="0412-0000000">
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h4 class="mb-3">Método de Pago</h4>
+                        <div class="my-3">
+                            <div class="form-check">
+                                <input id="pagomovil" name="metodo_pago" type="radio" class="form-check-input" value="Pago Movil" checked required>
+                                <label class="form-check-label" for="pagomovil">Pago Móvil</label>
+                            </div>
+                            <div class="form-check">
+                                <input id="transferencia" name="metodo_pago" type="radio" class="form-check-input" value="Transferencia" required>
+                                <label class="form-check-label" for="transferencia">Transferencia Bancaria</label>
+                            </div>
+                            <div class="form-check">
+                                <input id="efectivo" name="metodo_pago" type="radio" class="form-check-input" value="Efectivo" required>
+                                <label class="form-check-label" for="efectivo">Efectivo (Al retirar)</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Banco Emisor (Si aplica)</label>
+                            <input required type="text" name="banco_emisor" class="form-control" placeholder="Ej: Banesco, Mercantil">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Nro. de Referencia / Pago</label>
+                            <input required type="text" name="referencia_pago" class="form-control" placeholder="Últimos 4 o referencia completa">
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-3">
+                        <label class="form-label">Subir Captura del Comprobante</label>
+                        <input type="file" required name="comprobante_pago" class="form-control" accept="image/*">
+                        <div class="invalid-feedback">La imagen del comprobante es obligatoria</div>
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <button class="w-100 btn btn-primary btn-lg shadow" type="submit">Confirmar y Enviar Pedido</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
+
+<!-- Script de Bootstrap para activar la validación visual en pantalla -->
+<script>
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
+</script>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Seguro - Autenticación</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Contenedor Principal -->
+    <div class="w-full max-w-md">
+        
+        <!-- Tarjeta de Autenticación -->
+        <div id="auth-container" class="glass-card rounded-3xl shadow-2xl overflow-hidden transition-all duration-300">
+            
+            <!-- Cabecera y Selector de Pestañas -->
+            <div class="px-8 pt-8 pb-6 text-center">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 mb-4">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </div>
+                <h1 id="main-title" class="text-2xl font-bold text-slate-800">Bienvenido de nuevo</h1>
+                <p id="main-subtitle" class="text-sm text-slate-500 mt-1">Conecta con tu cuenta de usuario</p>
+
+                <!-- Pestañas de Navegación -->
+                <div id="tabs-nav" class="flex bg-slate-100 p-1.5 rounded-2xl mt-6 relative">
+                    <div id="tab-indicator" class="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] bg-white rounded-xl shadow-sm transition-all duration-300 left-1.5"></div>
+                    <button type="button" onclick="switchTab('login')" id="btn-login-tab" class="relative z-10 w-1/2 py-2 text-sm font-semibold text-indigo-600 transition-colors duration-200">Iniciar Sesión</button>
+                    <button type="button" onclick="switchTab('register')" id="btn-register-tab" class="relative z-10 w-1/2 py-2 text-sm font-medium text-slate-500 transition-colors duration-200">Registrarse</button>
+                </div>
+            </div>
+
+            <!-- Contenido de Formularios -->
+            <div class="px-8 pb-8">
+
+                <!-- Mensajes de Django (Alertas) -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="mb-6 p-4 rounded-xl text-sm font-medium flex items-center space-x-3 {% if message.tags == 'error' %}bg-rose-50 border border-rose-200 text-rose-700{% else %}bg-emerald-50 border border-emerald-200 text-emerald-700{% endif %}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Formulario de Login Django -->
+                <form id="form-login" method="POST" action="{% url 'login' %}" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Usuario o Correo</label>
+                        <input type="text" name="username" required placeholder="Tu username o email" autocomplete="off" 
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all text-sm">
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Contraseña</label>
+                        </div>
+                        <input type="password" name="password" required placeholder="••••••••" autocomplete="off"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all text-sm">
+                    </div>
+                    <button type="submit" class="w-full mt-2 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-600/30 transition-all duration-200 text-sm flex items-center justify-center space-x-2">
+                        <span>Iniciar Sesión</span>
+                    </button>
+                </form>
+
+                <!-- Formulario de Registro Django -->
+                <form id="form-register" method="POST" action="{% url 'registro' %}" class="space-y-3.5 hidden">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Primer Nombre</label>
+                            <input type="text" name="first_name" autocomplete="off" required placeholder="Ej. Carlos" 
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Primer Apellido</label>
+                            <input type="text" name="last_name" autocomplete="off" required placeholder="Ej. Gómez" 
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Nombre de Usuario</label>
+                        <input type="text" name="username" autocomplete="off" required placeholder="carlosgomez" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Correo Electrónico</label>
+                        <input type="email" name="email" autocomplete="off" required placeholder="carlos@correo.com" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Contraseña</label>
+                        <input type="password" name="password" autocomplete="off" required placeholder="••••••••" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Confirmar Contraseña</label>
+                        <input type="password" name="password_confirm" autocomplete="off" required placeholder="••••••••" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all text-sm">
+                    </div>
+                    <button type="submit" class="w-full mt-3 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-600/30 transition-all duration-200 text-sm flex items-center justify-center space-x-2">
+                        <span>Registrar Cuenta</span>
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script de Cambio de Pestañas Simple -->
+    <script>
+        function switchTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const registerForm = document.getElementById('form-register');
+            const tabIndicator = document.getElementById('tab-indicator');
+            const btnLogin = document.getElementById('btn-login-tab');
+            const btnRegister = document.getElementById('btn-register-tab');
+            const mainTitle = document.getElementById('main-title');
+            const mainSubtitle = document.getElementById('main-subtitle');
+
+            if (tab === 'login') {
+                tabIndicator.style.transform = 'translateX(0%)';
+                btnLogin.className = "relative z-10 w-1/2 py-2 text-sm font-semibold text-indigo-600 transition-colors duration-200";
+                btnRegister.className = "relative z-10 w-1/2 py-2 text-sm font-medium text-slate-500 transition-colors duration-200";
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                mainTitle.innerText = "Bienvenido de nuevo";
+                mainSubtitle.innerText = "Conecta con tu cuenta de usuario";
+            } else if (tab === 'register') {
+                tabIndicator.style.transform = 'translateX(100%)';
+                btnLogin.className = "relative z-10 w-1/2 py-2 text-sm font-medium text-slate-500 transition-colors duration-200";
+                btnRegister.className = "relative z-10 w-1/2 py-2 text-sm font-semibold text-indigo-600 transition-colors duration-200";
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                mainTitle.innerText = "Crear Cuenta";
+                mainSubtitle.innerText = "Regístrate para comprar en la tienda";
+            }
+        }
+    </script>
+</body>
+</html>
